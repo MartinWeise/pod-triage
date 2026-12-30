@@ -1,0 +1,5 @@
+# Cache
+.terraform/
+
+# IDE
+.idea/
