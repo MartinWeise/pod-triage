@@ -1,0 +1,17 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: demo
+  namespace: demo
+spec:
+  interval: 10m
+  chart:
+    spec:
+      chart: demo
+      version: "0.1.x"
+      sourceRef:
+        kind: HelmRepository
+        name: demo
+  values:
+    replicaCount: 2
