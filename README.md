@@ -24,5 +24,5 @@ Push
 # helm lint ./helm/demo (optional)
 helm package ./helm/demo --destination ./charts
 helm push ./charts/demo-0.1.0.tgz oci://ghcr.io/martinweise/pod-triage
-helm repo index ./dist --url https://martinweise.github.io/pod-triage
+helm repo index ./charts --url https://martinweise.github.io/pod-triage
 ```

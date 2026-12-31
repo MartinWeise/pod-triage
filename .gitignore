@@ -2,7 +2,7 @@
 .terraform/
 
 # Artifacts
-charts/
+charts/*.tgz
 
 # IDE
 .idea/
