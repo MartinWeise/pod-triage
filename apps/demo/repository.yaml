@@ -6,4 +6,4 @@ metadata:
   namespace: demo
 spec:
   interval: 1h
-  url: https://martinweise.github.io/charts
+  url: https://martinweise.github.io/pod-triage
