@@ -7,5 +7,3 @@ metadata:
 spec:
   interval: 1h
   url: https://martinweise.github.io/charts
-  ref:
-    branch: master
