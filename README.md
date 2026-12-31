@@ -24,4 +24,5 @@ Push
 # helm lint ./helm/demo (optional)
 helm package ./helm/demo --destination ./charts
 helm push ./charts/demo-0.1.0.tgz oci://ghcr.io/martinweise/charts
+helm repo index . --url https://martinweise.github.io/
 ```

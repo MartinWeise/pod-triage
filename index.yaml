@@ -1,0 +1,14 @@
+apiVersion: v1
+entries:
+  demo:
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2026-12-31T09:23:43.586663484+01:00"
+    description: A Helm chart for Kubernetes
+    digest: 773431b3a1b85ad3a975a8ab1fafd72b417556b9a581e2de8eebee666d6177ff
+    name: demo
+    type: application
+    urls:
+    - https://martinweise.github.io/charts/demo-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-12-31T09:23:43.58606597+01:00"
