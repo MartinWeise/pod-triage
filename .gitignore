@@ -1,9 +1,6 @@
 # Cache
 .terraform/
 
-# Artifacts
-charts/*.tgz
-
 # IDE
 .idea/
 
