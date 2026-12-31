@@ -11,7 +11,7 @@ kind create cluster --name pod-triage
 Infrastructure
 
 ```shell
-cd infrastructure
+cd terraform
 terraform init
 terraform apply
 ```
