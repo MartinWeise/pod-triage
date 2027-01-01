@@ -25,4 +25,4 @@ spec:
   values:
     manager:
       collectorImage:
-        repository: otel/opentelemetry-config-k8s
+        repository: otel/opentelemetry-collector-k8s
