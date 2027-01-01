@@ -2,4 +2,4 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: opentelementry-operator-system
+  name: otel-operator-system

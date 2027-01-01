@@ -2,7 +2,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: opentelemetry-operator
+  name: otel-operator
   namespace: otel-operator-system
 spec:
   interval: 30m
