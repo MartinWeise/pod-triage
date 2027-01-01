@@ -1,0 +1,40 @@
+---
+apiVersion: opensearch.org/v1
+kind: OpenSearchCluster
+metadata:
+  name: observability-cluster
+  namespace: config
+spec:
+  general:
+    serviceName: config-cluster
+    version: "3.4.0"
+    setVMMaxMapCount: true
+  security:
+    tls:
+      transport:
+        generate: true
+      http:
+        generate: true
+  dashboards:
+    enable: true
+    version: "3.4.0"
+    replicas: 1
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: '1'
+        memory: 1Gi
+  nodePools:
+    - component: nodes
+      replicas: 3
+      diskSize: "10Gi"
+      roles: ["cluster_manager", "data"]
+      resources:
+        requests:
+          cpu: 500m
+          memory: 2Gi
+        limits:
+          cpu: '1',
+          memory: 2Gi

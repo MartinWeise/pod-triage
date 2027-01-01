@@ -2,13 +2,13 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: otel-collector
+  name: config
   namespace: flux-system
 spec:
   interval: 10m
   dependsOn:
     - name: otel-operator
-  path: ./infrastructure/collector
+  path: ./infrastructure/config
   prune: true
   wait: true
   timeout: 5m
