@@ -2,8 +2,8 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: otel-operator
-  namespace: otel-operator-system
+  name: opentelemetry-operator
+  namespace: opentelemetry-operator-system
 spec:
   interval: 30m
   dependsOn:
@@ -25,4 +25,4 @@ spec:
   values:
     manager:
       collectorImage:
-        repository: otel/otel-collector-k8s
+        repository: otel/opentelemetry-collector-k8s
