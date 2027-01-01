@@ -3,10 +3,10 @@ apiVersion: opensearch.org/v1
 kind: OpenSearchCluster
 metadata:
   name: observability-cluster
-  namespace: config
+  namespace: observability
 spec:
   general:
-    serviceName: config-cluster
+    serviceName: observability-cluster
     version: "3.4.0"
     setVMMaxMapCount: true
   security:
