@@ -11,7 +11,7 @@ spec:
       namespace: cert-manager
   chart:
     spec:
-      chart: otel-operator
+      chart: opentelemetry-operator
       version: "0.x"
       sourceRef:
         kind: HelmRepository
