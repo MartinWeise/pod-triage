@@ -9,3 +9,4 @@
 env
 *.tfstate
 *.tfstate.backup
+agent.kubeconfig

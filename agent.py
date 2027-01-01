@@ -1,30 +1,53 @@
 import os
-from kubernetes import client, config
-from kubernetes.client.rest import ApiException
-from subprocess import check_output, CalledProcessError
+import subprocess
 import yaml
-import tools.k8s as k8s
+from kubernetes import client, config
 
 # Load kubeconfig
 config.load_kube_config(config_file='agent.kubeconfig')
 
-# Define the Kubernetes API client
-api_instance = client.CoreV1Api()
+# Helper function to run shell commands
+def run_shell(command):
+    result = subprocess.run(command, shell=True, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise Exception(f'Command failed: {result.stderr}')
+    return result.stdout
 
 # List pods in namespace demo
-list_pods = k8s.list_namespaced_pod(namespace='demo')
-print(f'List of pods in namespace demo: {list_pods.items}')
+def list_pods():
+    api_instance = client.CoreV1Api()
+    pods = api_instance.list_namespaced_pod(namespace='demo')
+    return [pod.metadata.name for pod in pods.items]
 
-# Describe a pod
-pod_name = 'example-pod'  # Replace with actual pod name
-pod_description = k8s.read_namespaced_pod_status(pod_name, namespace='demo')
-print(f'Description of pod {pod_name}: {pod_description}')
+# Describe a pod by name
+def describe_pod(name):
+    api_instance = client.CoreV1Api()
+    pod = api_instance.read_namespaced_pod(name=name, namespace='demo')
+    return pod
 
-# Read logs of a pod
-log_pod = 'example-pod'  # Replace with actual pod name
-log_output = k8s.read_namespaced_pod_log(log_pod, namespace='demo')
-print(f'Logs for pod {log_pod}: {log_output}')
+# Read logs of a pod by name
+def read_pod_logs(name):
+    command = f'kubectl -n demo logs {name}'
+    return run_shell(command)
 
 # Read events in namespace demo
-events = k8s.list_namespaced_event(namespace='demo')
-print(f'Events in namespace demo: {events.items}')
+def read_pod_events(name):
+    command = f'kubectl -n demo get events --field-selector involvedObject.name={name}'
+    return run_shell(command)
+
+# List pods
+pods = list_pods()
+print('List of pods:', pods)
+
+# Select a pod to describe
+selected_pod = 'example-pod'  # Replace with actual pod name
+pod_description = describe_pod(selected_pod)
+print('Pod description:', pod_description)
+
+# Read logs of the selected pod
+pod_logs = read_pod_logs(selected_pod)
+print('Pod logs:', pod_logs)
+
+# Read events of the selected pod
+pod_events = read_pod_events(selected_pod)
+print('Pod events:', pod_events)

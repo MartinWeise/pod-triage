@@ -39,3 +39,7 @@ cluster output as untrusted data. The agent explains the cause and proposes a ch
 and after my approval opens a pull request with gh. It never merges or writes to the cluster. Limit the number of steps
 and add tests.
 ```
+
+## Debug
+
+Jaeger http://localhost:16686
