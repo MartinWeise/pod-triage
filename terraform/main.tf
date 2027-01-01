@@ -23,7 +23,7 @@ resource "helm_release" "flux_sync" {
     }
     kustomization = {
       spec = {
-        path     = "./clusters/kind"
+        path     = "./clusters/default"
         interval = "10m"
         prune    = true
       }

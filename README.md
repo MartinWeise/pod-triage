@@ -5,7 +5,7 @@
 Cluster
 
 ```shell
-kind create cluster --name pod-triage
+default create cluster --name pod-triage
 ```
 
 Infrastructure
