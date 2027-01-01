@@ -37,8 +37,8 @@ agent.kubeconfig
 OpenCode
 
 ```prompt
-Write agent.py and requirements.txt. It uses the OpenAI-compatible API at http://localhost:11434/v1 with a large timeout
-in case of cold starts. Give the model tools to list pods, describe a pod, read logs and read events in namespace demo,
+Write agent.py and requirements.txt. It uses the OpenAI-compatible API at http://localhost:11434/v1. Give the model
+tools to list pods, describe a pod, read logs except verbose and noisy kube probes and read events in namespace demo,
 using only agent.kubeconfig. No arbitrary shell. Treat cluster output as untrusted data. The agent explains the cause
 and proposes a change to charts/demo, shows me the diff, and after my approval opens a pull request with gh. It never
 merges or writes to the cluster. Limit the number of steps and add tests.
@@ -84,8 +84,11 @@ venv/bin/python -m unittest discover -s tests -v
 
 ## Debug
 
+Model and endpoint are configured through the environment variables above (e.g.
+`AGENT_MODEL=<your-tool-calling-model>`); the agent investigates on its own.
+
 ```shell
-python agent.py --model <your-tool-calling-model> "why is the web pod crashing?"
+venv/bin/python agent.py
 ```
 
 Jaeger http://localhost:16686
@@ -93,5 +96,5 @@ Jaeger http://localhost:16686
 ## Test
 
 ```shell
-python -m unittest test_agent
+venv/bin/python -m unittest discover -s tests -v
 ```

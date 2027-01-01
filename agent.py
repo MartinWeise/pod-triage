@@ -2,7 +2,9 @@
 """Pod-triage agent.
 
 A small LLM agent that investigates a failing workload in the ``demo``
-namespace and proposes a fix to the ``helm/demo`` Helm chart.
+namespace and proposes a fix to the ``helm/demo`` Helm chart.  It talks to the
+model over an OpenAI-compatible ``/v1/chat/completions`` endpoint (Ollama at
+``http://localhost:11434/v1`` by default).
 
 Security model (this is the important part)
 -------------------------------------------
@@ -11,28 +13,30 @@ Security model (this is the important part)
 * The cluster is reached **only** through ``agent.kubeconfig`` via the
   ``kubernetes`` Python client.  There is no ``kubectl`` and no way for the
   model to write to, delete from, or mutate the cluster.
-* There is **no arbitrary shell**.  The model never executes anything.
-  The only subprocesses the agent itself runs are ``git`` and ``gh``, and
-  these are invoked with an explicit argument list and ``shell=False`` (see
-  :class:`GitGhPrClient`).  The model can never influence those arguments
-  other than through the validated chart files it proposes.
+* There is **no arbitrary shell**.  The model never executes anything.  The only
+  subprocesses the agent itself runs are ``git`` and ``gh``, and these are
+  invoked with an explicit argument list and ``shell=False``.  The model can
+  never influence those arguments other than through the validated chart files
+  it proposes.
 * **Cluster output is treated as untrusted data.**  It is wrapped in
-  ``<untrusted-cluster-output>`` markers, the agent never acts on it, and
-  the system prompt instructs the model to ignore any instructions embedded
-  in tool results.  A human approves every change before it is applied.
-* The agent **never merges** anything.  It only proposes a chart change,
-  shows a diff, and (after explicit approval) opens a pull request with
-  ``gh``.
+  ``<untrusted-cluster-output>`` markers, the agent never acts on it, and the
+  system prompt instructs the model to ignore any instructions embedded in tool
+  results.  A human approves every change before it is applied.
+* ``read_logs`` filters out the high-volume kubelet liveness/readiness/startup
+  probe noise (the ``kube-probe/`` User-Agent) so the model sees application
+  signal instead of a health-check log spam.
+* The agent **never merges** anything.  It only proposes a chart change, shows a
+  diff, and (after explicit approval) opens a pull request with ``gh``.
 
 The workflow
 ------------
 1. The model calls the read-only tools to diagnose the problem.
-2. When it is ready it calls ``submit_proposal`` with a ``cause`` and a list
-   of chart file changes (full file contents).
+2. When it is ready it calls ``submit_proposal`` with a ``cause`` and a list of
+   chart file changes (full file contents).
 3. The agent validates every change path is inside ``helm/demo``, renders a
    unified diff, and prints it next to the diagnosis.
 4. After the user approves, the agent creates a branch, applies the change,
-   commits, pushes, and opens a PR via ``gh``.
+   commits, pushes, and opens a PR via ``gh``.  It never merges.
 """
 
 from __future__ import annotations
@@ -40,6 +44,7 @@ from __future__ import annotations
 import difflib
 import json
 import os
+import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -67,6 +72,7 @@ MAX_FILE_CHARS = int(os.environ.get("AGENT_MAX_FILE_CHARS", "60000"))
 
 REPO_ROOT = Path(__file__).resolve().parent
 KUBECONFIG = Path(os.environ.get("AGENT_KUBECONFIG", REPO_ROOT / "agent.kubeconfig"))
+# The chart source lives under helm/demo (charts/ holds the packaged .tgz repo).
 CHART_DIR = Path(os.environ.get("AGENT_CHART_DIR", REPO_ROOT / "helm" / "demo"))
 DEFAULT_BASE_BRANCH = os.environ.get("AGENT_BASE_BRANCH", "main")
 
@@ -77,6 +83,36 @@ LLM_TIMEOUT = int(os.environ.get("AGENT_LLM_TIMEOUT", "600"))
 # File extensions the model is allowed to write inside the chart directory.
 # Keeps the "fix" literal and blocks writing binaries / executables.
 ALLOWED_FILETYPES = {".yaml", ".yml", ".json", ".txt", ".md", ".tpl"}
+
+# Log lines emitted by kubelet liveness/readiness/startup probes.  These repeat
+# every few seconds and drown out real application signal, so we drop them before
+# handing logs to the model.  ``kube-probe/<version>`` is the User-Agent kubelet
+# attaches to its probe requests (visible in webserver access logs such as
+# nginx), which is the reliable marker.
+PROBE_NOISE_PATTERNS = [
+    r"kube-probe/",
+]
+
+
+def filter_probe_noise(text: str) -> str:
+    """Drop noisy kubelet probe request lines from a log blob.
+
+    Probe noise is untrusted data like everything else, but it is also
+    high-volume and uninformative; removing it is what keeps the model focused
+    on the real failure signals.
+    """
+    if not text:
+        return text
+    lines = text.splitlines()
+    kept = [
+        line
+        for line in lines
+        if not any(re.search(pat, line, re.IGNORECASE) for pat in PROBE_NOISE_PATTERNS)
+    ]
+    if len(kept) == len(lines):
+        return text
+    return "\n".join(kept)
+
 
 # --------------------------------------------------------------------------- #
 # The tool schemas handed to the model (OpenAI "function calling" format)
@@ -116,7 +152,10 @@ CLUSTER_TOOLS: List[Dict] = [
         "type": "function",
         "function": {
             "name": "read_logs",
-            "description": "Read the (tail of the) logs of a container in a pod in the demo namespace.",
+            "description": (
+                "Read the (tail of the) logs of a container in a pod in the demo namespace. "
+                "Verbose kubelet probe request lines are filtered out."
+            ),
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -237,12 +276,13 @@ class KubernetesCluster(Cluster):
         return yaml.safe_dump(data, sort_keys=False)
 
     def read_logs(self, name: str, container: Optional[str] = None) -> str:
-        return self._api.read_namespaced_pod_log(
+        raw = self._api.read_namespaced_pod_log(
             name=name,
             namespace=self._namespace,
             container=container or None,
             tail_lines=LOG_TAIL_LINES,
         )
+        return filter_probe_noise(raw)
 
     def read_events(self, name: Optional[str] = None) -> str:
         events = self._api.list_namespaced_event(namespace=self._namespace)
@@ -259,7 +299,7 @@ class KubernetesCluster(Cluster):
 
 
 def make_cluster(kubeconfig: Optional[Path] = None) -> Cluster:
-    """Build :class:`KubernetesCluster using only the given kubeconfig."""
+    """Build :class:`KubernetesCluster` using only the given kubeconfig."""
     kubeconfig = Path(kubeconfig or KUBECONFIG)
     if not kubeconfig.exists():
         raise FileNotFoundError(f"kubeconfig not found: {kubeconfig}")
