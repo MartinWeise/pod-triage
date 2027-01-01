@@ -42,4 +42,14 @@ and add tests.
 
 ## Debug
 
+```shell
+python agent.py --model <your-tool-calling-model> "why is the web pod crashing?"
+```
+
 Jaeger http://localhost:16686
+
+## Test
+
+```shell
+python -m unittest test_agent
+```
