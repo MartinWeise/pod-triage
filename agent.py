@@ -40,7 +40,7 @@ pods = list_pods()
 print('List of pods:', pods)
 
 # Select a pod to describe
-selected_pod = 'example-pod'  # Replace with actual pod name
+selected_pod = 'demo-7d4c764f7f-82rl6'       # replace with actual pod name
 pod_description = describe_pod(selected_pod)
 print('Pod description:', pod_description)
 
