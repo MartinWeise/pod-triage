@@ -20,4 +20,69 @@ spec:
   upgrade:
     remediation:
       retries: 3
-  values: {}
+  values:
+    jaeger:
+      extraEnv:
+        - name: OPENSEARCH_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: observability-cluster-admin-password
+              key: username
+        - name: OPENSEARCH_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: observability-cluster-admin-password
+              key: password
+    userconfig:
+      service:
+        extensions: [jaeger_storage, jaeger_query, healthcheckv2]
+        pipelines:
+          traces:
+            receivers: [otlp]
+            processors: [batch]
+            exporters: [jaeger_storage_exporter]
+      extensions:
+        healthcheckv2:
+          use_v2: true
+          http:
+            endpoint: 0.0.0.0:13133
+        jaeger_query:
+          storage:
+            traces: main_store
+        jaeger_storage:
+          backends:
+            main_store:
+              opensearch:
+                server_urls: ["https://observability-cluster:9200"]
+                auth:
+                  basic:
+                    username: ${env:OPENSEARCH_USERNAME}
+                    password: ${env:OPENSEARCH_PASSWORD}
+                tls:
+                  # Test clusters with self-signed certs only.
+                  # In production, mount the CA and set ca_file instead.
+                  insecure_skip_verify: true
+                indices:
+                  index_prefix: jaeger-main
+                  spans:
+                    date_layout: "2006-01-02"
+                    rollover_frequency: day
+                    shards: 3
+                    replicas: 1
+                  services:
+                    date_layout: "2006-01-02"
+                    rollover_frequency: day
+                    shards: 1
+                    replicas: 1
+      receivers:
+        otlp:
+          protocols:
+            grpc:
+              endpoint: 0.0.0.0:4317
+            http:
+              endpoint: 0.0.0.0:4318
+      processors:
+        batch: {}
+      exporters:
+        jaeger_storage_exporter:
+          trace_storage: main_store
