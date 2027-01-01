@@ -1,0 +1,8 @@
+# Pod-triage agent dependencies.
+#
+# - requests: OpenAI-compatible chat/completions client (Ollama at localhost:11434/v1)
+# - kubernetes: read-only cluster access via agent.kubeconfig
+# - PyYAML: serializing pod objects for describe_pod
+requests==2.34.2
+kubernetes==37.0.3
+PyYAML==6.0.5
