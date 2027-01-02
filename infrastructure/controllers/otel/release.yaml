@@ -26,10 +26,6 @@ spec:
     manager:
       collectorImage:
         repository: otel/opentelemetry-collector-k8s
-      # Enable the OpenTelemetry Operator's nginx auto-instrumentation, which
-      # injects an nginx tracing sidecar into annotated workloads. The operator
-      # disables it by default and its default nginx agent image points at the
-      # apache-httpd agent, so set a real nginx agent image (see TODO below).
       config:
         enable-nginx-auto-instrumentation: true
         auto-instrumentation-nginx-image: docker.io/nginx:1.31.5-otel
