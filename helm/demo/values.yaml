@@ -31,6 +31,16 @@ serviceAccount:
   # If not set and create is true, a name is generated using the fullname template.
   name: ""
 
+# Configure OpenTelemetry nginx auto-instrumentation.
+# When enabled, the OpenTelemetry Operator injects the nginx tracing agent
+# (via the instrumentation.opentelemetry.io/inject-nginx annotation) and a
+# matching Instrumentation resource is created in this namespace, so requests
+# handled by nginx are turned into spans that flow to the collector -> Jaeger.
+instrumentation:
+  enabled: true
+  # OTLP/gRPC endpoint of the OpenTelemetry Collector that receives the spans.
+  exporterEndpoint: otel-collector.opentelemetry-operator-system:4317
+
 # This is for setting Kubernetes Annotations to a Pod.
 # For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 podAnnotations: {}
