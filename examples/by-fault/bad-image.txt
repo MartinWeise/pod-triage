@@ -1,0 +1,20 @@
+Booting pod-triage agent (model=deepseek-v4-vision-exp-284b, endpoint=https://aqueduct.ai.datalab.tuwien.ac.at/v1)
+
+=== Diagnosis ===
+The Helm chart v0.1.4 upgrade set an invalid image tag in values.yaml: `image.tag: "1.31.5-idonotexist"`. This tag does not exist in the registry, so the new Deployment's pod (demo-6996c8c4f5-82r9b) fails to pull the image and is stuck in ImagePullBackOff, causing the Helm upgrade to time out. The nginx config (nginx-configmap.yaml) loads `ngx_otel_module.so` from `/usr/lib/nginx/modules/ngx_otel_module.so`, which is only present in the `-otel` image variant. The previously working v0.1.3 deployment used `nginx:1.31.5-otel`. The correct tag is `1.31.5-otel`, not `1.31.5-idonotexist`.
+
+=== Proposed change to helm/demo ===
+--- a/helm/demo/values.yaml
++++ b/helm/demo/values.yaml
+@@ -13,7 +13,7 @@
+   # Overrides the image tag whose default is the chart appVersion.
+   # The `-otel` image embeds `ngx_http_otel_module.so`; it is loaded and
+   # configured by the nginx-config ConfigMap below.
+-  tag: "1.31.5-idonotexist"
++  tag: "1.31.5-otel"
+
+ # This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+ imagePullSecrets: []
+
+Apply this change and open a pull request? [y/N]: y
+Pull request opened: https://github.com/MartinWeise/pod-triage/pull/5
