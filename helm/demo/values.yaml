@@ -13,7 +13,7 @@ image:
   # Overrides the image tag whose default is the chart appVersion.
   # The `-otel` image embeds `ngx_http_otel_module.so`; it is loaded and
   # configured by the nginx-config ConfigMap below.
-  tag: "1.31.5-otel"
+  tag: "1.31.5-idonotexist"
 
 # This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
 imagePullSecrets: []
