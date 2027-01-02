@@ -18,7 +18,7 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
         {{- if .Values.instrumentation.enabled }}
-        instrumentation.opentelemetry.io/inject-nginx: {{ include "demo.fullname" . }}-nginx
+        instrumentation.opentelemetry.io/inject-nginx: "true"
         {{- end }}
       labels:
         {{- include "demo.labels" . | nindent 8 }}
