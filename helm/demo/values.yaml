@@ -11,7 +11,9 @@ image:
   # This sets the pull policy for images.
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: ""
+  # The `-otel` image embeds `ngx_http_otel_module.so`; it is loaded and
+  # configured by the nginx-config ConfigMap below.
+  tag: "1.31.5-otel"
 
 # This is for the secrets for pulling an image from a private repository more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
 imagePullSecrets: []
@@ -31,15 +33,14 @@ serviceAccount:
   # If not set and create is true, a name is generated using the fullname template.
   name: ""
 
-# Configure OpenTelemetry nginx auto-instrumentation.
-# When enabled, the OpenTelemetry Operator injects the nginx tracing agent
-# (via the instrumentation.opentelemetry.io/inject-nginx annotation) and a
-# matching Instrumentation resource is created in this namespace, so requests
-# handled by nginx are turned into spans that flow to the collector -> Jaeger.
-instrumentation:
-  enabled: true
+# Configure the nginx-otel (ngx_http_otel_module) exporter. The embedded module
+# is loaded via the nginx-config ConfigMap; these values set the OTLP/gRPC
+# destination and the service name used for the emitted spans.
+otel:
   # OTLP/gRPC endpoint of the OpenTelemetry Collector that receives the spans.
-  exporterEndpoint: otel-collector.opentelemetry-operator-system:4317
+  endpoint: otel-collector.opentelemetry-operator-system:4317
+  # service.name / OTEL_SERVICE_NAME for the emitted spans.
+  serviceName: demo
 
 # This is for setting Kubernetes Annotations to a Pod.
 # For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
