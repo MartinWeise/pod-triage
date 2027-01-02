@@ -26,3 +26,13 @@ spec:
     manager:
       collectorImage:
         repository: otel/opentelemetry-collector-k8s
+      # Enable the OpenTelemetry Operator's nginx auto-instrumentation, which
+      # injects an nginx tracing sidecar into annotated workloads. The operator
+      # disables it by default and its default nginx agent image points at the
+      # apache-httpd agent, so set a real nginx agent image (see TODO below).
+      config:
+        enable-nginx-auto-instrumentation: true
+        # TODO: no public `autoinstrumentation-nginx` image exists for the
+        # operator (ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-nginx
+        # returns 403); replace with your published nginx agent image.
+        auto-instrumentation-nginx-image: ghcr.io/example/opentelemetry-nginx:placeholder
