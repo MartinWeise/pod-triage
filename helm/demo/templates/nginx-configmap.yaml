@@ -36,6 +36,13 @@ data:
         }
         otel_service_name {{ .Values.otel.serviceName }};
 
+        # Name the span after the real request path (e.g. /health, /nothing)
+        # and always record the HTTP status code, so 4xx/5xx are easy to
+        # distinguish from 2xx in Jaeger (the default span name is the route,
+        # so every request shows up as "/").
+        otel_span_name $uri;
+        otel_span_attr http.status_code $status;
+
         server {
             listen       80;
             server_name  localhost;
