@@ -32,7 +32,4 @@ spec:
       # apache-httpd agent, so set a real nginx agent image (see TODO below).
       config:
         enable-nginx-auto-instrumentation: true
-        # TODO: no public `autoinstrumentation-nginx` image exists for the
-        # operator (ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-nginx
-        # returns 403); replace with your published nginx agent image.
-        auto-instrumentation-nginx-image: ghcr.io/example/opentelemetry-nginx:placeholder
+        auto-instrumentation-nginx-image: docker.io/nginx:1.31.5-otel
