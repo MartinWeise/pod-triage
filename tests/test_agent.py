@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 # Make the repo root importable regardless of where tests are invoked.
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -309,6 +310,50 @@ class RealRunnerNoShellTest(unittest.TestCase):
 
         self.assertEqual(recorded["argv"], ["echo", "hi"])
         self.assertIs(recorded["shell"], False)
+
+
+class FilterLogsTest(unittest.TestCase):
+    """Kubelet probe noise must be stripped before the model sees the logs.
+
+    The `demo` chart runs nginx with liveness/readiness probes on `/`, so the
+    kubelet replays `kube-probe/<version>` requests every few seconds. These
+    lines are high-volume and uninformative and must not drown out real signal.
+    """
+
+    def test_drops_kube_probe_request_lines(self):
+        blob = (
+            '127.0.0.1 - - [01/Jan/2027:00:00:00 +0000] "GET / HTTP/1.1" 200 612 "-" "kube-probe/1.29"\n'
+            '127.0.0.1 - - [01/Jan/2027:00:00:01 +0000] "GET / HTTP/1.1" 200 612 "-" "kube-probe/1.29"\n'
+            "2027-01-01T00:00:02Z ERROR OOMKilled: container exceeds memory limit\n"
+        )
+        out = agent.filter_probe_noise(blob)
+        self.assertNotIn("kube-probe/", out)
+        self.assertEqual(
+            out, "2027-01-01T00:00:02Z ERROR OOMKilled: container exceeds memory limit"
+        )
+
+    def test_keeps_non_probe_lines_verbatim(self):
+        # Lines that already contain the marker but are clearly not a probe are
+        # still dropped (kube-probe/ is the kubelet's own User-Agent); lines
+        # without it pass through untouched.
+        blob = "2027-01-01T00:00:02Z ERROR OOMKilled: container exceeds memory limit\n"
+        self.assertEqual(agent.filter_probe_noise(blob), blob)
+
+    def test_empty_input_is_unchanged(self):
+        self.assertEqual(agent.filter_probe_noise(""), "")
+
+    def test_kubernetes_cluster_filters_logs(self):
+        # Wire the filter into the real cluster implementation.
+        api = SimpleNamespace(
+            read_namespaced_pod_log=lambda **kw: (
+                '127.0.0.1 - - "GET / HTTP/1.1" 200 612 "-" "kube-probe/1.29"\n'
+                "2027-01-01T00:00:01Z ERROR panic: nil pointer dereference\n"
+            )
+        )
+        cluster = agent.KubernetesCluster(api)
+        out = cluster.read_logs("demo-abc")
+        self.assertNotIn("kube-probe/", out)
+        self.assertIn("panic: nil pointer dereference", out)
 
 
 class LLMClientTest(unittest.TestCase):

@@ -1,8 +1,13 @@
-# Pod-triage agent dependencies.
+# Pod-triage agent runtime dependencies.
 #
-# - requests: OpenAI-compatible chat/completions client (Ollama at localhost:11434/v1)
-# - kubernetes: read-only cluster access via agent.kubeconfig
+# - requests: OpenAI-compatible /v1/chat/completions client (Ollama at
+#   http://localhost:11434/v1 by default)
+# - kubernetes: read-only cluster access via ./agent.kubeconfig
 # - PyYAML: serializing pod objects for describe_pod
+#
+# The two installed packages have a transitive dependency chain (google-auth,
+# oauthlib, websocket-client, urllib3, charset-normalizer, idna ...) that pip
+# resolves automatically; only the direct imports are pinned here.
 requests==2.34.2
 kubernetes==37.0.3
 PyYAML==6.0.5
