@@ -1,0 +1,20 @@
+Booting pod-triage agent (model=deepseek-v4-vision-exp-284b, endpoint=https://aqueduct.ai.datalab.tuwien.ac.at/v1)
+
+=== Diagnosis ===
+The deployment template in helm/demo/templates/deployment.yaml sets the container command to `false` (command: - "false"). This overrides the nginx image's default entrypoint, so the container runs the `false` command, which exits immediately with code 1. The resulting pod (demo-794dd5c759-rwqm2, chart 0.1.6) enters CrashLoopBackOff and never starts nginx, so it is never Ready. The older 0.1.5 pods (demo-5bf79647f4-*) do not have this command override and run fine. The fix is to remove the `command: ["false"]` override so the container uses the nginx image's default entrypoint.
+
+=== Proposed change to helm/demo ===
+--- a/helm/demo/templates/deployment.yaml
++++ b/helm/demo/templates/deployment.yaml
+@@ -40,8 +40,6 @@
+           {{- end }}
+           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+           imagePullPolicy: {{ .Values.image.pullPolicy }}
+-          command:
+-            - "false"
+           ports:
+             - name: http
+               containerPort: {{ .Values.service.port }}
+
+Apply this change and open a pull request? [y/N]: y
+Pull request opened: https://github.com/MartinWeise/pod-triage/pull/7
