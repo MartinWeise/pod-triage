@@ -3,12 +3,22 @@ entries:
   demo:
   - apiVersion: v2
     appVersion: 1.16.0
-    created: "2026-12-31T09:44:35.844617777+01:00"
+    created: "2027-01-02T08:40:35.167422+01:00"
     description: A Helm chart for Kubernetes
-    digest: 773431b3a1b85ad3a975a8ab1fafd72b417556b9a581e2de8eebee666d6177ff
+    digest: e87bfa700d43cec613ade6345a5d7a9b47b99b6a6fb1490a6aa96995cf835304
+    name: demo
+    type: application
+    urls:
+    - https://martinweise.github.io/pod-triage/demo-0.1.1.tgz
+    version: 0.1.1
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2027-01-02T08:40:35.164712+01:00"
+    description: A Helm chart for Kubernetes
+    digest: e1d335da2b2c540c200b4fe8e44d3369ff1fea2723b68873a2e8ec7eefda4765
     name: demo
     type: application
     urls:
     - https://martinweise.github.io/pod-triage/demo-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-31T09:44:35.844028529+01:00"
+generated: "2027-01-02T08:40:35.164109+01:00"
